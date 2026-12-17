@@ -12,6 +12,9 @@ require('lazy').setup({
   -- Markdown rendering
   require("plugins.markdown"),
 
+  -- Formatting (conform) and linting (nvim-lint)
+  require("plugins.formatting"),
+
   {             -- Enhances the lua configuration of nvim, by adding types for plugins
     "folke/lazydev.nvim",
     ft = "lua", -- only load on lua files
@@ -22,6 +25,25 @@ require('lazy').setup({
         { path = "${3rd}/luv/library", words = { "vim%.uv" } },
       },
     },
+  },
+
+  {
+    "harrisoncramer/gitlab.nvim",
+    -- branch = "main", -- Uncomment to use a stable version. The default, possibly unstable, but more actively maintained branch is `develop`.
+    dependencies = {
+      "MunifTanjim/nui.nvim",
+      "dlyongemallo/diffview-plus.nvim", -- Maintained fork of "sindrets/diffview.nvim".
+      "stevearc/dressing.nvim",        -- Recommended but not required. Better UI for pickers.
+      "nvim-tree/nvim-web-devicons",   -- Recommended but not required. Icons in discussion tree.
+    },
+    ---@type GitlabSettings
+    opts = {
+      reviewer_settings = {
+          diffview = {
+              imply_local = true,
+          },
+      },
+    }, -- Your configuration
   },
 
   {
@@ -48,7 +70,7 @@ require('lazy').setup({
       ts.setup(opts)
       ts.install({
         "lua", "vim", "vimdoc", "query", "bash", "json", "yaml", "toml",
-        "python", "javascript", "typescript", "tsx", "dart", "php", "sql",
+        "c", "cpp", "python", "javascript", "typescript", "tsx", "dart", "php", "sql",
         "latex", "bibtex", "markdown", "markdown_inline", "gitcommit", "diff",
       })
       -- The main branch no longer enables highlighting on its own
@@ -81,40 +103,36 @@ require('lazy').setup({
     dependencies = { 'nvim-tree/nvim-web-devicons' }
   },
 
-  -- Plugins for linter attachment
-  {
-    "nvimtools/none-ls.nvim",
-    dependencies = {
-      "nvimtools/none-ls-extras.nvim",
-      "gwinn/none-ls-jsonlint.nvim",
-    },
-  },
-
   {
     'ThePrimeagen/harpoon',
     branch = "harpoon2",
     dependencies = { "nvim-lua/plenary.nvim" }
   },
 
-  -- Pluging for refactoring, eg extract function, etc.
+  -- Plugin for refactoring, eg extract function, etc.
+  -- The keymaps are operators: use a motion/textobject (e.g. <leader>reap),
+  -- a visual selection, or the doubled key for the current line.
   {
     "ThePrimeagen/refactoring.nvim",
     dependencies = {
       "lewis6991/async.nvim",
     },
-    config = function()
-      require("refactoring").setup()
-    end,
     keys = {
-      { "<leader>re",  ":Refactor extract ",         mode = "x",          desc = "Extract function" },
-      { "<leader>rf",  ":Refactor extract_to_file ", mode = "x",          desc = "Extract function to file" },
-      { "<leader>rv",  ":Refactor extract_var ",     mode = "x",          desc = "Extract variable" },
-      { "<leader>ri",  ":Refactor inline_var",       mode = { "n", "x" }, desc = "Inline variable" },
-      { "<leader>rI",  ":Refactor inline_func",                           desc = "Inline function" },
-      { "<leader>rb",  ":Refactor extract_block",                         desc = "Extract block" },
-      { "<leader>rbf", ":Refactor extract_block_to_file",                 desc = "Extract block to file" },
-      -- select_refactor shows all available operations as a picker
-      { "<leader>rs",  function() require("refactoring").select_refactor() end, mode = { "n", "x" }, desc = "Select refactor" },
+      { "<leader>re",  function() return require("refactoring").extract_func() end,                                         mode = { "n", "x" }, expr = true,                     desc = "Extract function" },
+      { "<leader>ree", function() return require("refactoring").extract_func() .. "_" end,                                  expr = true,         desc = "Extract function (line)" },
+      { "<leader>rf",  function() return require("refactoring").extract_func_to_file() end,                                 mode = { "n", "x" }, expr = true,                     desc = "Extract function to file" },
+      { "<leader>rv",  function() return require("refactoring").extract_var() end,                                          mode = { "n", "x" }, expr = true,                     desc = "Extract variable" },
+      { "<leader>rvv", function() return require("refactoring").extract_var() .. "_" end,                                   expr = true,         desc = "Extract variable (line)" },
+      { "<leader>ri",  function() return require("refactoring").inline_var() end,                                           mode = { "n", "x" }, expr = true,                     desc = "Inline variable" },
+      { "<leader>rI",  function() return require("refactoring").inline_func() end,                                          mode = { "n", "x" }, expr = true,                     desc = "Inline function" },
+      { "<leader>rs",  function() require("refactoring").select_refactor() end,                                             mode = { "n", "x" }, desc = "Select refactor" },
+
+      -- Debug prints
+      { "<leader>pv",  function() return require("refactoring.debug").print_var({ output_location = "below" }) .. "iw" end, expr = true,         desc = "Debug print variable" },
+      { "<leader>pv",  function() return require("refactoring.debug").print_var({ output_location = "below" }) end,         mode = "x",          expr = true,                     desc = "Debug print variable" },
+      { "<leader>pe",  function() return require("refactoring.debug").print_exp({ output_location = "below" }) end,         mode = { "n", "x" }, expr = true,                     desc = "Debug print expression" },
+      { "<leader>pp",  function() return require("refactoring.debug").print_loc({ output_location = "below" }) end,         expr = true,         desc = "Debug print location" },
+      { "<leader>pc",  function() return require("refactoring.debug").cleanup({ restore_view = true }) end,                 mode = { "n", "x" }, expr = true,                     remap = true,                     desc = "Debug print cleanup" },
     },
   },
 
@@ -173,7 +191,7 @@ require('lazy').setup({
           mode = "diagnostics", -- inherit from diagnostics mode
           filter = {
             any = {
-              buf = 0,                                   -- current buffer
+              buf = 0, -- current buffer
               {
                 severity = vim.diagnostic.severity.WARN,
                 -- limit to files in the current project

@@ -15,6 +15,8 @@ if status is-interactive
   fish_add_path /home/linuxbrew/.linuxbrew/opt/node@20/bin
   fish_add_path /home/perat/.cargo/bin
 
+
+
   set fish_greeting
   switch (uname) 
     case Linux
@@ -34,6 +36,9 @@ if status is-interactive
       alias pysource "source .venv/bin/activate.fish"
 
       ln -s $(which fdfind) ~/.local/bin/fd
+
+      fish_add_path /home/perat/.pixi/bin
+      fish_add_path /home/perat/.platformio/penv/bin
 
 
 
@@ -90,3 +95,21 @@ set PATH $PATH /Users/peter/.local/bin
 # bun
 set --export BUN_INSTALL "$HOME/.bun"
 set --export PATH $BUN_INSTALL/bin $PATH
+
+# >>> conda initialize >>>
+# !! Contents within this block are managed by 'conda init' !!
+if test -f /home/perat/miniconda3/bin/conda
+    eval /home/perat/miniconda3/bin/conda "shell.fish" "hook" $argv | source
+else
+    if test -f "/home/perat/miniconda3/etc/fish/conf.d/conda.fish"
+        . "/home/perat/miniconda3/etc/fish/conf.d/conda.fish"
+    else
+        set -x PATH "/home/perat/miniconda3/bin" $PATH
+    end
+end
+# <<< conda initialize <<<
+
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/perat/.local/bin" $PATH

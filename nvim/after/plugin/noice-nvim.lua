@@ -15,3 +15,16 @@ require("noice").setup({
     lsp_doc_border = false, -- add a border to hover docs and signature help
   },
 })
+
+-- Scroll hover/signature docs; falls back to normal <C-f>/<C-b> when no doc window is open
+vim.keymap.set({ "n", "i", "s" }, "<C-f>", function()
+  if not require("noice.lsp").scroll(4) then
+    return "<C-f>"
+  end
+end, { silent = true, expr = true, desc = "Scroll docs down" })
+
+vim.keymap.set({ "n", "i", "s" }, "<C-b>", function()
+  if not require("noice.lsp").scroll(-4) then
+    return "<C-b>"
+  end
+end, { silent = true, expr = true, desc = "Scroll docs up" })

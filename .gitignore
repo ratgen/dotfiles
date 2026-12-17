@@ -4,4 +4,6 @@ __MACOSX/
 
 **/nvim/spell
 
+config/fish/fish_variables*
+
 Session.vim

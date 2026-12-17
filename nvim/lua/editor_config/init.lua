@@ -31,16 +31,15 @@ vim.api.nvim_create_autocmd("LspAttach", {
       vim.keymap.set(mode, lhs, rhs, vim.tbl_extend("force", { buffer = args.buf }, map_opts or {}))
     end
 
+    -- Explicit so K never falls back to keywordprg (pydoc) in LSP buffers
+    map("n", "K", function() vim.lsp.buf.hover() end, { desc = "Hover" })
     map({ "n", "x" }, "<leader>ca", function() vim.lsp.buf.code_action() end, { desc = "Code action" })
     map("n", "<leader>rn", function()
       return ":IncRename " .. vim.fn.expand("<cword>")
     end, { expr = true, desc = "Rename" })
 
-    map("n", "<leader>e", function()
-      vim.lsp.buf.format {
-        filter = function(client) return client.name ~= "ts_ls" end
-      }
-    end, { desc = "Format" })
+    map("n", "gn", function() vim.diagnostic.jump({ count = 1, float = true }) end, { desc = "Next diagnostic" })
+    map("n", "gp", function() vim.diagnostic.jump({ count = -1, float = true }) end, { desc = "Prev diagnostic" })
 
     map("n", "<leader>ul", function()
       vim.lsp.codelens.enable(not vim.lsp.codelens.is_enabled())

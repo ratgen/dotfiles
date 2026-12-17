@@ -1,5 +1,5 @@
 local harpoon = require("harpoon")
---
+
 harpoon:setup()
 
 vim.keymap.set("n", "<leader>a", function() harpoon:list():add() end)
@@ -16,3 +16,4 @@ vim.keymap.set("n", "<leader>6", function() harpoon:list():select(6) end)
 -- (<C-S-…> doesn't reach Neovim through Alacritty + tmux, it arrives as <C-p>/<C-n>)
 vim.keymap.set("n", "[h", function() harpoon:list():prev() end, { desc = "Harpoon previous" })
 vim.keymap.set("n", "]h", function() harpoon:list():next() end, { desc = "Harpoon next" })
+

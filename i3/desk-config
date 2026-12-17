@@ -39,7 +39,7 @@ floating_modifier $mod
 
 
 bindsym $mod+Return exec alacritty
-bindsym $mod+Shift+Return exec xfce4-terminal -e "xfce4-terminal -e 'tmux new -n sessionizer ~/dotfiles/tmux-sessionizer'"
+bindsym $mod+space exec alacritty -e tmux new-session -n sessionizer ~/dotfiles/tmux-sessionizer
 
 exec --no-startup-id compton &
 
@@ -92,7 +92,7 @@ bindsym $mod+e layout toggle split
 bindsym $mod+Shift+space floating toggle
 
 # change focus between tiling / floating windows
-bindsym $mod+space focus mode_toggle
+# bindsym $mod+space focus mode_toggle
 
 # focus the parent container
 bindsym $mod+a focus parent
@@ -171,7 +171,12 @@ mode "resize" {
 
 bindsym $mod+r mode "resize"
 
-exec --no-startup-id ~/.config/polybar/polybar.sh
+
+exec_always --no-startup-id bash /home/peter/.screenlayout/screen.sh
+
+
+exec_always --no-startup-id bash killall polybar
+exec_always --no-startup-id ~/.config/polybar/polybar.sh
 
 gaps inner 0
 gaps outer 0
@@ -180,10 +185,11 @@ client.focused #555555 #555555 #ffffff #FFFFFF     #0095e4
 
 for_window [class="^.*"] border pixel 3
 
-# exec source ~/.screenlayout/screen.sh
 
 exec --no-startup-id clipit
 exec --no-startup-id nitrogen --restore
 exec --no-startup-id gnome-keyring-daemon --start
 
 exec dbus-update-activation-environment --systemd DBUS_SESSION_BUS_ADDRESS DISPLAY XAUTHORITY &
+
+exec_always --no-startup-id setxkbmap -layout us -option "" -option compose:lwin

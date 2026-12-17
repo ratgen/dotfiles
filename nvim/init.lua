@@ -3,3 +3,4 @@ vim.g.mapleader = " "
 
 require("plugins")
 require("editor_config")
+require("refactor_actions")
